@@ -61,7 +61,7 @@ Run the steps in this order:
 8. **Tissue composition, clinical covariates and fixed-gene-set external analysis** (`python/confound_analysis/`):
    - `muscle_experiment.py`: muscle score alone, muscle-correlated DEGs removed, muscle-adjusted features
    - `up_only.py`: tumour-up-regulated genes only
-   - `within_ext_cv.py`: patient-grouped CV within GSE99671 (reference)
+   - `within_ext_cv.py`: earlier single-model check within GSE99671 (superseded by step 9)
    - `age_confound.py`: age, sex and site comparisons
    - `external_validation.py`: supplementary analysis with a fixed gene set
 9. **Locked-pipeline external validation** (GSE99671 and GSE253548):
@@ -72,6 +72,14 @@ Run the steps in this order:
      external samples (threshold 0.5; external labels are used only for evaluation).
      GSE253548 samples are kept if they have at least 1,000 genes with at least 10 counts.
      Outputs go to `data/external_locked/`.
+   - Within-cohort analysis (not an external validation; tests whether a tumour-versus-normal
+     signal can be learned inside each cohort), run in this order:
+     1. `python/external_validation/within_cohort_prep.py`: labels, patient IDs, the same QC,
+        CPM > 1 in at least 3 samples, and five patient-grouped folds per cohort
+     2. `R/within_cohort_edger.R`: edgeR on the training samples of each fold
+     3. `python/external_validation/within_cohort_cv.py`: top 80 genes (|log2FC| > 1, ranked by
+        p-value), log2(CPM + 1), SelectKBest (k = 10) and the 31 configurations within each fold
+     Outputs go to `data/within_cohort/<cohort>/`.
 
 10. **Descriptive figures (all samples):** `R/figures/descriptive_figures.R`
    (volcano plot, DEG heatmap, PCA, KEGG/Reactome/GO enrichment, GSEA Hallmark).
